@@ -334,7 +334,16 @@ class LiteLLMAnthropicMessagesAdapter:
         )
         ## ADD SYSTEM MESSAGE TO MESSAGES
         if "system" in anthropic_message_request:
-            system_content = anthropic_message_request["system"]
+            # If system message is present, add it to the beginning of the messages
+            if isinstance(anthropic_message_request["system"], str):
+                system_content = anthropic_message_request["system"]
+            elif isinstance(anthropic_message_request["system"], list):
+                system_content = ""
+                for content in anthropic_message_request["system"]:
+                    if isinstance(content, str):
+                        system_content += content
+                    elif isinstance(content, dict) and content.get("type") == "text":
+                        system_content += content.get("text", "")
             if system_content:
                 new_messages.insert(
                     0,
